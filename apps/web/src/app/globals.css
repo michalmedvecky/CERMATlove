@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120e19);--ink:light-dark(#17121f,#f4effa);--soft:light-dark(#f4f0f8,#1d1727);--line:light-dark(#e6dfee,#2e2540);--mute:light-dark(#6b6080,#a99dbd);--card:light-dark(#ffffff,#1a1424);--pink:#ff2e7e;--lime:#c8ff2e;--sky:#4d7cff;--sun:#ffb21e;--hmm:#8a7fa0;--dark:#17121f}
+:root{--font-display:"Unbounded";--font-text:"Onest";color-scheme:light dark;--bg:light-dark(#ffffff,#120e19);--ink:light-dark(#17121f,#f4effa);--soft:light-dark(#f4f0f8,#1d1727);--line:light-dark(#e6dfee,#2e2540);--mute:light-dark(#6b6080,#a99dbd);--card:light-dark(#ffffff,#1a1424);--pink:#ff2e7e;--lime:#c8ff2e;--sky:#4d7cff;--sun:#ffb21e;--hmm:#8a7fa0;--dark:#17121f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-text),system-ui,sans-serif}
 h1,h2,h3,.disp{font-family:var(--font-display),var(--font-text),sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}

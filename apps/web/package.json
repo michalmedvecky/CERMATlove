@@ -17,6 +17,8 @@
     "@cermatlove/core": "workspace:*",
     "@cermatlove/db": "workspace:*",
     "@cermatlove/grading": "workspace:*",
+    "@fontsource/onest": "^5",
+    "@fontsource/unbounded": "^5",
     "drizzle-orm": "^0.36.4",
     "next": "15.1.6",
     "react": "19.0.0",

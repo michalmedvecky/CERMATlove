@@ -22,6 +22,12 @@ importers:
       '@cermatlove/grading':
         specifier: workspace:*
         version: link:../../packages/grading
+      '@fontsource/onest':
+        specifier: ^5
+        version: 5.3.1
+      '@fontsource/unbounded':
+        specifier: ^5
+        version: 5.3.0
       drizzle-orm:
         specifier: ^0.36.4
         version: 0.36.4(@types/react@19.3.3)(postgres@3.4.10)(react@19.0.0)
@@ -779,6 +785,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/onest@5.3.1':
+    resolution: {integrity: sha512-2uA9HUzQHBB8H7T2R6inmrnqPofB6+svATHM/huIG640duJr4rm+uanmAIheTTlbZvRC0ujMtf2T4U4RX51oEQ==}
+
+  '@fontsource/unbounded@5.3.0':
+    resolution: {integrity: sha512-pPD6hsTnjoQRr6pCsqMHbHBfauB4LZygCNQEUJHu+CO2wzDFHqELEFSG7sTwo5Z5Gr4q3OK0fIILOXBJDv6lcw==}
 
   '@img/sharp-darwin-arm64@0.33.5':
     resolution: {integrity: sha512-UT4p+iz/2H4twwAoLCqfA9UH5pI6DggwKEGuaPy7nCVQ8ZsiY5PIcrRvD1DzuY3qYL07NtIQcWnBSY/heikIFQ==}
@@ -2045,6 +2057,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource/onest@5.3.1': {}
+
+  '@fontsource/unbounded@5.3.0': {}
 
   '@img/sharp-darwin-arm64@0.33.5':
     optionalDependencies:
