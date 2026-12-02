@@ -1,0 +1,25 @@
+# Spouští se ručně po novém snapshotu korpusu: kubectl create job --from=... nebo apply + delete.
+# Korpus leží na PVC `cermatlove-corpus` (nahrát např. kubectl cp / rsync; necommitovat do gitu).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: corpus-import
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      containers:
+        - name: import
+          image: ghcr.io/michalmedvecky/cermatlove:latest # nastaví nasazovací agent
+          env:
+            - { name: ROLE, value: import }
+            - { name: CORPUS_DIR, value: /corpus }
+          envFrom:
+            - secretRef: { name: cermatlove-env } # DATABASE_URL, S3_*
+          volumeMounts:
+            - { name: corpus, mountPath: /corpus, readOnly: true }
+      volumes:
+        - name: corpus
+          persistentVolumeClaim: { claimName: cermatlove-corpus }
