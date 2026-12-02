@@ -1,0 +1,15 @@
+{
+  "name": "cermatlove",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "corpus:verify": "node scripts/import-corpus/verify.mjs",
+    "corpus:import": "pnpm --filter @cermatlove/import-corpus exec tsx import.ts",
+    "db:migrate": "pnpm --filter @cermatlove/db migrate"
+  }
+}

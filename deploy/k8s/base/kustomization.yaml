@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cermatlove
+resources:
+  - namespace.yaml
+  - job-corpus-import.yaml
+  # web.yaml se zapne v M1, až bude apps/web.
+  # TODO (deploy-k3s): postgres.yaml, minio.yaml, pvc-corpus.yaml, ingress.yaml, worker.yaml, cronjob-photo-cleanup.yaml
