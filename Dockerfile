@@ -9,6 +9,7 @@ COPY apps/web/package.json apps/web/
 COPY packages/core/package.json packages/core/
 COPY packages/db/package.json packages/db/
 COPY packages/grading/package.json packages/grading/
+COPY packages/llm/package.json packages/llm/
 COPY scripts/import-corpus/package.json scripts/import-corpus/
 RUN pnpm install --frozen-lockfile
 

@@ -12,9 +12,11 @@ AI tutor se přesunul do M2 spolu s foto uploadem (oba potřebují LLM klíč a 
 - Řada, XP, denní cíl, mapa kategorií, „dnešní mix“.
 - „Vysvětli mi“ vrstva 1 (schválená pomoc) + AI tutor v základu.
 
-## M2 — Foto, AI tutor a rodič (2 týdny)
-- QR upload, vision extrakce, potvrzení odpovědi.
-- Párování rodiče, rodičovský dashboard, deadline forecast.
+## M2 — Foto, AI tutor a rodič ✅ (kód hotový, čeká na OpenAI klíč)
+- QR upload (`/u/<token>`), EXIF pryč, vision extrakce přes OpenAI, potvrzení nejisté odpovědi.
+- AI tutor „Vysvětli mi“ (sokraticky, pojistky proti prozrazení, krize → Linka bezpečí, `flag_item`, limit 40 zpráv/den).
+- Párování rodiče 6znakovým kódem, `/rodic` s agregacemi pro víc dětí, odpojení z obou stran.
+- Otevřené: evaly tutora proti skutečnému modelu (`pnpm --filter @cermatlove/llm eval`) po dodání klíče.
 
 ## M3 — Strategie 60 (1–2 týdny)
 - Lekce, ostrá simulace, rozbor času.

@@ -34,10 +34,10 @@ Podporujeme přesně to, co je ve schváleném korpusu (`packages/grading`): `si
 | Tabulka | Pole |
 |---|---|
 | `students` | id (uuid), device_token_hash, recovery_hash, created_at, nickname NULL, exam_date, target_points NULL, daily_goal (default 3), cringe_level (0–2), timezone |
-| `attempts` | id, student_id, item_id, snapshot_id, mode (`practice`/`mix`/`simulation`), answer_raw (JSONB), answer_source (`typed`/`photo`), extracted (JSONB NULL), is_correct, points, max_points, time_spent_ms, help_used (`none`/`help`/`tutor`), created_at |
-| `photo_uploads` | id, student_id, item_id, upload_token_hash, expires_at, status (`waiting`/`processing`/`done`/`failed`), s3_key NULL, llm_result (JSONB), deleted_at |
-| `tutor_sessions` | id, student_id, item_id, attempt_id NULL, created_at, resolved (`got_it`/`abandoned`) |
-| `tutor_messages` | id, session_id, role, content, tokens_in, tokens_out, created_at |
+| `attempts` | id, student_id, item_id, snapshot_id, mode (`practice`/`mix`/`simulation`), answer_raw (JSONB), answer_source (`typed`/`photo`), extracted (JSONB NULL), is_correct, points, max_points, time_spent_ms, help_used (`none`/`hint`/`explanation`/`tutor`), created_at |
+| `photo_uploads` | id, student_id, item_id, token_hash, expires_at, status (`waiting`/`processing`/`done`/`failed`), storage_key NULL, result (JSONB `{finalAnswer, confidence, steps[], unreadable}`), error, created_at, deleted_at |
+| `tutor_sessions` | id, student_id, item_id, created_at (relace platí 24 h) |
+| `tutor_messages` | id, session_id, role (`user`/`assistant`), content, input_tokens, output_tokens, created_at |
 | `item_flags` | id, item_id, source (`tutor`/`student`), reason, created_at, status |
 | `mastery` | student_id, skill_id, rating, n_attempts, level (0–5), updated_at |
 | `daily_activity` | student_id, date, items_done, xp, goal_met, freeze_used |
@@ -49,8 +49,8 @@ Podporujeme přesně to, co je ve schváleném korpusu (`packages/grading`): `si
 
 | Tabulka | Pole |
 |---|---|
-| `parents` | id, email NULL, pin_hash NULL, created_at |
-| `pairing_codes` | code_hash, student_id, expires_at, used_at |
+| `parents` | id, device_token_hash (cookie `cl_par`), created_at. Žádný e-mail. |
+| `pairing_codes` | code_hash (HMAC s `RECOVERY_PEPPER`), student_id, expires_at (24 h), used_at, created_at |
 | `parent_links` | parent_id, student_id, created_at, revoked_at |
 
 Rodičovské API vrací jen agregace (`daily_activity`, `streaks`, `mastery`, `score_estimates`), nikdy `attempts.answer_raw` ani `tutor_messages`.

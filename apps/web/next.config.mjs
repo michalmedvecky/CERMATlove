@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 export default {
   output: "standalone",
   outputFileTracingRoot: join(dirname(fileURLToPath(import.meta.url)), "../../"),
-  transpilePackages: ["@cermatlove/core", "@cermatlove/db", "@cermatlove/grading"],
-  serverExternalPackages: ["postgres"],
+  transpilePackages: ["@cermatlove/core", "@cermatlove/db", "@cermatlove/grading", "@cermatlove/llm"],
+  serverExternalPackages: ["postgres", "sharp"],
   poweredByHeader: false,
 };

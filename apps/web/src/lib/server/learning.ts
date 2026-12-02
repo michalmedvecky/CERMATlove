@@ -10,7 +10,7 @@ import { db } from "./db";
 
 const MIN_FOR_ESTIMATE = 5;
 type Student = typeof schema.students.$inferSelect;
-export type HelpUsed = "none" | "hint" | "explanation";
+export type HelpUsed = "none" | "hint" | "explanation" | "tutor";
 
 /** Veřejný pohled na úlohu — BEZ klíče (AGENTS.md pravidla 1–3). */
 export interface PublicItem {
@@ -74,7 +74,7 @@ export async function nextInTopic(student: Student, nodeId: string) {
   return open[0]?.id ?? null;
 }
 
-export async function submitAttempt(student: Student, itemId: string, answer: string, timeSpentMs: number, helpUsed: HelpUsed) {
+export async function submitAttempt(student: Student, itemId: string, answer: string, timeSpentMs: number, helpUsed: HelpUsed, source: { kind: "typed" } | { kind: "photo"; extracted: unknown } = { kind: "typed" }) {
   const [row] = await db().select({ item: schema.items, key: schema.itemGrading }).from(schema.items)
     .innerJoin(schema.itemGrading, eq(schema.itemGrading.itemId, schema.items.id))
     .where(and(eq(schema.items.id, itemId), eq(schema.items.active, true)));
@@ -87,7 +87,7 @@ export async function submitAttempt(student: Student, itemId: string, answer: st
   const xp = xpFor(result.isCorrect, helpUsed);
   return db().transaction(async (tx) => {
     await tx.insert(schema.attempts).values({
-      studentId: student.id, itemId, snapshotId: row.item.snapshotId, mode: "practice", answerRaw: answer.slice(0, 200), answerSource: "typed",
+      studentId: student.id, itemId, snapshotId: row.item.snapshotId, mode: "practice", answerRaw: answer.slice(0, 200), answerSource: source.kind, extracted: source.kind === "photo" ? source.extracted : null,
       isCorrect: result.isCorrect, points: result.points, maxPoints: result.maxPoints, timeSpentMs: Math.max(0, Math.min(timeSpentMs, 6 * 3600_000)), helpUsed,
     });
     // mastery dovednosti

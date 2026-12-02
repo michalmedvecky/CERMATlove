@@ -15,6 +15,13 @@
       "when": 1796209578056,
       "tag": "0001_m1_streaks",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796213449028,
+      "tag": "0002_m2_photo_tutor_parent",
+      "breakpoints": true
     }
   ]
 }

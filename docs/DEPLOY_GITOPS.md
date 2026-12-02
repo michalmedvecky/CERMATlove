@@ -36,7 +36,13 @@ Všechno níže čte web i import job přes `envFrom`. Ulož to tím mechanismem
 | `S3_BUCKET` | ano | např. `cermatlove`. **Bucket musí existovat předem**, import ho nezakládá. |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | ano | účet s právem čtení a zápisu do bucketu |
 | `S3_REGION` | ne | výchozí `us-east-1` (MinIO je to jedno) |
-| `LLM_API_KEY`, `LLM_PROVIDER`, `LLM_MODEL_*` | zatím ne | potřeba až pro M2 (AI tutor, fotky); teď je klidně vynech |
+| `LLM_API_KEY` | pro tutor a fotky | OpenAI API klíč (dodá provozovatel). Bez něj aplikace běží, jen se skryje AI tutor a „Spočítám na papír“. |
+| `LLM_PROVIDER` | ne | `openai` (výchozí, když je klíč) |
+| `LLM_MODEL_VISION`, `LLM_MODEL_TUTOR` | ne | výchozí `gpt-5.4-mini` (čtení fotek) a `gpt-5.5` (tutor) |
+| `TUTOR_DAILY_LIMIT` | ne | zpráv tutorovi na žáka za 24 h, výchozí 40 |
+| `PHOTO_RETENTION_HOURS` | ne | po kolika hodinách se mažou fotky řešení, výchozí 24 |
+
+Fotky řešení se ukládají do stejného bucketu pod `uploads/` a mažou se po `PHOTO_RETENTION_HOURS`. Pod webu potřebuje odchozí HTTPS na `api.openai.com`, pokud cluster egress omezuje. Ingress musí pustit upload do 12 MB (Traefik standardně ano).
 
 `MEDIA_DIR` v produkci **nenastavuj**. Je jen pro lokální vývoj a měl by přednost před S3.
 
