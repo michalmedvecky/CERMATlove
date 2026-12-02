@@ -83,6 +83,20 @@ export const mediaAssets = pgTable("media_assets", {
   storageKey: text("storage_key").notNull(),
 });
 
+/**
+ * Textové přepisy obrázků zadání (transcripts.jsonl vedle korpusu), klíčované SHA obrázku.
+ * Do UI jdou jen řádky se status=auto_checked (prošly automatickou kontrolou proti textové vrstvě PDF).
+ * Obsahují jen zadání a výchozí texty, nikdy klíč.
+ */
+export const mediaTranscripts = pgTable("media_transcripts", {
+  sha256: text("sha256").primaryKey(),
+  format: text("format").notNull(), // cermatlove-md-v1
+  markdown: text("markdown").notNull(),
+  status: text("status").notNull(), // auto_checked | check_failed
+  check: jsonb("check").notNull(), // {method, precision, recall, threshold}
+  importedAt: timestamp("imported_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const itemFlags = pgTable("item_flags", {
   id: uuid("id").primaryKey().defaultRandom(),
   itemId: text("item_id").references(() => items.id).notNull(),

@@ -3,3 +3,4 @@ export * from "./mastery";
 export * from "./streak";
 export * from "./mix";
 export * from "./forecast";
+export * from "./transcript";
