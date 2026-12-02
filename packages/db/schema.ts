@@ -105,6 +105,7 @@ export const students = pgTable("students", {
   dailyGoal: integer("daily_goal").notNull().default(3),
   cringeLevel: integer("cringe_level").notNull().default(1),
   timezone: text("timezone").notNull().default("Europe/Prague"),
+  onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
 });
 
 export const attempts = pgTable("attempts", {
@@ -142,5 +143,13 @@ export const dailyActivity = pgTable("daily_activity", {
   freezeUsed: boolean("freeze_used").notNull().default(false),
 }, (t) => ({ pk: primaryKey({ columns: [t.studentId, t.date] }) }));
 
-// photo_uploads, tutor_sessions/messages, streaks, simulations, score_estimates,
+export const streaks = pgTable("streaks", {
+  studentId: uuid("student_id").primaryKey().references(() => students.id),
+  current: integer("current").notNull().default(0),
+  longest: integer("longest").notNull().default(0),
+  freezesAvailable: integer("freezes_available").notNull().default(1),
+  lastGoalDate: date("last_goal_date"),
+});
+
+// photo_uploads, tutor_sessions/messages, simulations, score_estimates,
 // parents, pairing_codes, parent_links — přidají M1/M2 (viz docs/DATA_MODEL.md).

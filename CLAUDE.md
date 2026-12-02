@@ -3,7 +3,7 @@
 Přečti a dodržuj `AGENTS.md` — platí beze zbytku. Specializované role jsou v `.claude/agents/`.
 
 Rychlé příkazy:
-- `pnpm dev` — lokální vývoj (potřebuje `docker compose up db minio`)
+- `pnpm dev` — lokální vývoj (potřebuje `docker compose up db minio`, `cp .env.example apps/web/.env.local`, migraci a import korpusu)
 - `pnpm test` / `pnpm lint` / `pnpm typecheck`
 - `pnpm corpus:verify ./corpus [--full]` — ověří SHA a schválení, nic nezapisuje
 - `pnpm db:migrate` — migrace (potřebuje `DATABASE_URL`)
