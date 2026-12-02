@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { parseTranscript, type Inline } from "@cermatlove/core";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PublicItem } from "@/lib/server/learning";
@@ -7,6 +8,7 @@ import { copy, SKILL_LABELS, SUBJECT, TERM } from "@/copy/cs";
 import { Bodik } from "./Bodik";
 import { PhotoPanel, type PhotoRead } from "./PhotoPanel";
 import { TutorChat } from "./TutorChat";
+import { InlineView, TranscriptView } from "./Transcript";
 
 const t = copy.task;
 type Phase = "answering" | "correct" | "wrong";
@@ -28,7 +30,17 @@ export function TaskView({ item, nextHref, features }: { item: PublicItem; nextH
   const [msg, setMsg] = useState<string | null>(null);
   const [reward, setReward] = useState<{ xp: number; goal: number | null } | null>(null);
   const started = useRef(Date.now());
-  const media = [...item.displayMedia].sort((a, b) => a.order - b.order);
+  const media = useMemo(() => [...item.displayMedia].sort((a, b) => a.order - b.order).map((m) => ({ ...m, blocks: m.transcript ? parseTranscript(m.transcript) : null })), [item.displayMedia]);
+  const asText = media.length > 0 && media.every((m) => m.blocks);
+  const [original, setOriginal] = useState(false);
+  // Texty možností z přepisu zadání; jen když sedí přesně na možnosti úlohy, jinak zůstanou písmena.
+  const optionText = useMemo(() => {
+    const q = media.find((m) => m.role === "question" && m.blocks);
+    const found = new Map<string, Inline[]>();
+    for (const b of q?.blocks ?? []) if (b.t === "option") found.set(b.id, b.c);
+    const ids = (item.options ?? []).map((o) => o.id);
+    return ids.length && found.size === ids.length && ids.every((id) => found.has(id)) ? found : null;
+  }, [media, item.options]);
 
   useEffect(() => { started.current = Date.now(); }, [item.id]);
 
@@ -72,23 +84,35 @@ export function TaskView({ item, nextHref, features }: { item: PublicItem; nextH
     <>
       <div className="top"><Link href="/">← {t.home}</Link><span className={`chip ${item.subject}`}>{SUBJECT[item.subject]} · {SKILL_LABELS[item.skillId] ?? item.skillId}</span></div>
       <div className="small">{t.official(item.year, TERM[item.term] ?? item.term, item.itemNumber)}</div>
-      <p style={{ margin: 0, fontWeight: 600 }}>{item.prompt}</p>
+      {asText && !original ? (item.subitems.length > 0 && <p style={{ margin: 0, fontWeight: 600 }}>{t.onlyPart(item.itemNumber)}</p>) : <p style={{ margin: 0, fontWeight: 600 }}>{item.prompt}</p>}
+      {media.some((m) => m.blocks) && (
+        <button type="button" className="linkbtn" aria-pressed={original} onClick={() => setOriginal((o) => !o)}>{original ? t.showText : t.showOriginal}</button>
+      )}
       <div className="media">
-        {media.map((m) => (
+        {media.map((m) => (m.blocks && !original ? (
+          <section key={m.path} className={`paper ${m.role}`} aria-label={t.imageAlt(m.role)}>
+            <TranscriptView blocks={m.blocks} path={m.path} currentPart={item.subitems.length ? item.itemNumber : null} inlineOptions={m.role === "question" && !optionText} />
+          </section>
+        ) : (
           <figure key={m.path}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/${m.path}`} alt={t.imageAlt(m.role)} loading="eager" />
             <figcaption>{m.role === "stimulus" ? "Výchozí text / obrázek" : "Zadání"}</figcaption>
           </figure>
-        ))}
+        )))}
       </div>
 
       <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {item.answerType === "single_choice" && item.options ? (
-          <div className="opts" role="radiogroup" aria-label="Možnosti">
+          <div className={`opts${optionText ? " text" : ""}`} role="radiogroup" aria-label="Možnosti">
             {item.options.map((o) => {
               const cls = answer === o.id ? (phase === "correct" ? "right" : phase === "wrong" ? "wrong" : "sel") : "";
-              return <button type="button" key={o.id} role="radio" aria-checked={answer === o.id} className={`opt ${cls}`} disabled={locked} onClick={() => setAnswer(o.id)}>{o.label}</button>;
+              const txt = optionText?.get(o.id);
+              return (
+                <button type="button" key={o.id} role="radio" aria-checked={answer === o.id} className={`opt ${cls}`} disabled={locked} onClick={() => setAnswer(o.id)}>
+                  {txt ? <><span className="letter">{o.id}</span><span className="otext"><InlineView c={txt} /></span></> : o.label}
+                </button>
+              );
             })}
           </div>
         ) : (

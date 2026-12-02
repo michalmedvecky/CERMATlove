@@ -60,6 +60,8 @@ Korpus (`approved.jsonl`, `manifest.json`, `media/`, `sources/`…) leží u pro
 2. Volitelně spusť Job s `ROLE=verify`. Musí skončit exit kódem 0 a v logu `"ok": true`, `"importable": 130`.
 3. Spusť Job `corpus-import` (`ROLE=import`). Výstup obsahuje `"imported": 130`. Druhé spuštění vrátí `"skipped": "snapshot already imported"`, což je v pořádku.
 
+4. Textové přepisy zadání: soubor `transcripts.jsonl` leží v kořeni korpusu vedle `approved.jsonl` (formát `cermatlove-md-v1`). Import ho načte automaticky a synchronizuje tabulku `media_transcripts`, a to i když je snapshot už naimportovaný. Appka ukazuje text jen u řádků se stavem `auto_checked` (shoda s textovou vrstvou PDF ≥ 0,97). Bez souboru se zadání zobrazují jako obrázky.
+
 Import Job nepatří do průběžné synchronizace (Argo/Flux by ho jinak pouštěly znovu nebo hlásily drift). Dej ho do samostatné cesty, která se aplikuje ručně, nebo použij `generateName` / suspendovaný CronJob, podle konvence repa.
 
 ## 6. Bezpečnost

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { schema } from "@cermatlove/db";
 import { grade } from "@cermatlove/grading";
 import {
@@ -14,10 +14,19 @@ export type HelpUsed = "none" | "hint" | "explanation" | "tutor";
 
 /** Veřejný pohled na úlohu — BEZ klíče (AGENTS.md pravidla 1–3). */
 export interface PublicItem {
-  id: string; subject: "CJ" | "M"; examId: string; year: number; term: string; itemNumber: string;
+  id: string; subject: "CJ" | "M"; examId: string; year: number; term: string; itemNumber: string; subitems: string[];
   skillId: string; nodeId: string; difficulty: number | null; answerType: "single_choice" | "short_numeric";
   prompt: string; options: { id: string; label: string }[] | null; answerUnit: string | null;
-  displayMedia: { role: "question" | "stimulus"; order: number; path: string }[]; maxPoints: number; hasHelp: boolean;
+  /** transcript = ověřený textový přepis obrázku (media_transcripts, status auto_checked), jinak null → zobrazí se obrázek. */
+  displayMedia: { role: "question" | "stimulus"; order: number; path: string; transcript: string | null }[]; maxPoints: number; hasHelp: boolean;
+}
+
+/** Ověřené přepisy obrázků podle SHA (jen status=auto_checked). */
+export async function transcriptsFor(shas: string[]): Promise<Map<string, string>> {
+  if (!shas.length) return new Map();
+  const rows = await db().select({ sha256: schema.mediaTranscripts.sha256, markdown: schema.mediaTranscripts.markdown }).from(schema.mediaTranscripts)
+    .where(and(inArray(schema.mediaTranscripts.sha256, shas), eq(schema.mediaTranscripts.status, "auto_checked")));
+  return new Map(rows.map((r) => [r.sha256, r.markdown]));
 }
 
 export async function pool(): Promise<(PoolItem & { maxPoints: number })[]> {
@@ -31,11 +40,13 @@ export async function publicItem(id: string): Promise<PublicItem | null> {
     .where(and(eq(schema.items.id, id), eq(schema.items.active, true)));
   if (!row) return null;
   const i = row.item;
+  const media = i.displayMedia as { role: "question" | "stimulus"; order: number; path: string; sha256: string }[];
+  const tr = await transcriptsFor(media.map((m) => m.sha256));
   return {
-    id: i.id, subject: i.subject, examId: i.examId, year: i.year, term: i.term, itemNumber: i.itemNumber,
+    id: i.id, subject: i.subject, examId: i.examId, year: i.year, term: i.term, itemNumber: i.itemNumber, subitems: (i.subitems as string[] | null) ?? [],
     skillId: i.skillId, nodeId: i.nodeId, difficulty: i.difficulty, answerType: i.answerType, prompt: i.prompt,
     options: i.options as PublicItem["options"], answerUnit: i.answerUnit,
-    displayMedia: (i.displayMedia as any[]).map((m) => ({ role: m.role, order: m.order, path: m.path })),
+    displayMedia: media.map((m) => ({ role: m.role, order: m.order, path: m.path, transcript: tr.get(m.sha256) ?? null })),
     maxPoints: i.maxPoints, hasHelp: !!row.helpId,
   };
 }

@@ -82,6 +82,9 @@ export const copy = {
     goalMet: (n: number) => `Denní cíl splněnej! Řada: ${n}`,
     showSolution: "Ukaž mi řešení",
     paper: "Spočítám na papír 📸",
+    showOriginal: "Zobrazit originál",
+    showText: "Zobrazit jako text",
+    onlyPart: (n: string) => `Odpověz jen na část ${n}.`,
   },
   photo: {
     title: "Spočítej to na papír",
