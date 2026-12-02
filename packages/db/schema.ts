@@ -151,5 +151,65 @@ export const streaks = pgTable("streaks", {
   lastGoalDate: date("last_goal_date"),
 });
 
-// photo_uploads, tutor_sessions/messages, simulations, score_estimates,
-// parents, pairing_codes, parent_links — přidají M1/M2 (viz docs/DATA_MODEL.md).
+// ---- M2: fotka z papíru -----------------------------------------------
+
+/** Relace focení: desktop ukáže QR s tokenem, mobil nahraje fotku. Fotka se maže po PHOTO_RETENTION_HOURS. */
+export const photoUploads = pgTable("photo_uploads", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  itemId: text("item_id").references(() => items.id).notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  status: text("status").notNull().default("waiting"), // waiting | processing | done | failed
+  storageKey: text("storage_key"),
+  result: jsonb("result"), // {finalAnswer, confidence, steps[], unreadable}
+  error: text("error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+}, (t) => ({ byStudent: index("photo_uploads_student_idx").on(t.studentId, t.createdAt) }));
+
+// ---- M2: AI tutor ------------------------------------------------------
+
+export const tutorSessions = pgTable("tutor_sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  itemId: text("item_id").references(() => items.id).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => ({ byStudentItem: index("tutor_sessions_student_item_idx").on(t.studentId, t.itemId) }));
+
+export const tutorMessages = pgTable("tutor_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  sessionId: uuid("session_id").references(() => tutorSessions.id).notNull(),
+  role: text("role").notNull(), // user | assistant
+  content: text("content").notNull(),
+  /** Spotřeba tokenů u odpovědí tutora (náklady). */
+  inputTokens: integer("input_tokens"),
+  outputTokens: integer("output_tokens"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => ({ bySession: index("tutor_messages_session_idx").on(t.sessionId, t.createdAt) }));
+
+// ---- M2: rodič ---------------------------------------------------------
+
+export const parents = pgTable("parents", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  deviceTokenHash: text("device_token_hash").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Jednorázový 6znakový kód, který žák ukáže rodiči. Platí 24 h. */
+export const pairingCodes = pgTable("pairing_codes", {
+  codeHash: text("code_hash").primaryKey(),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const parentLinks = pgTable("parent_links", {
+  parentId: uuid("parent_id").references(() => parents.id).notNull(),
+  studentId: uuid("student_id").references(() => students.id).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+}, (t) => ({ pk: primaryKey({ columns: [t.parentId, t.studentId] }) }));
+
+// simulations, score_estimates — přidají další milníky (viz docs/DATA_MODEL.md).

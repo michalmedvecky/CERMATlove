@@ -32,9 +32,9 @@
 ## Upload fotky (matika na papíře)
 1. Na úloze žák klikne „Spočítám na papír“. Desktop zobrazí QR s jednorázovou URL `/u/<uploadToken>` (platnost 15 min, vázaná na žáka + úlohu). Na mobilu se rovnou otevře fotoaparát.
 2. Mobil nahraje fotku → server odstraní EXIF, zmenší, uloží do MinIO, zařadí job.
-3. Worker pošle fotku + obrázky zadání (`displayMedia`) + **očekávaný formát odpovědi** (ne správnou odpověď!) do vision LLM. Výstup je striktní JSON: `{ finalAnswer, confidence, steps[], unreadable }`.
+3. Server (zatím přímo v requestu uploadu, bez workeru) pošle fotku + obrázky zadání (`displayMedia`) + **očekávaný formát odpovědi** (ne správnou odpověď!) do vision LLM. Výstup je striktní JSON: `{ finalAnswer, confidence, steps[], unreadable }`.
 4. `packages/grading` porovná `finalAnswer` s oficiálním klíčem. Při `confidence < 0.8` žák vidí „Přečetl jsem 42 — je to tak?“ a potvrdí/opraví.
-5. Desktop dostane výsledek přes SSE. Kroky z fotky slouží tutorovi („vidím, že ve 2. řádku ti utekla závorka“).
+5. Desktop se dotazuje na stav každé 2 s (polling). Nečitelnou fotku jde vyfotit znovu na stejný QR. Kroky z fotky slouží tutorovi („vidím, že ve 2. řádku ti utekla závorka“).
 6. Fotka se maže po `PHOTO_RETENTION_HOURS` (default 24).
 
 Proč LLM nedostává správnou odpověď: aby „nečetl“ to, co chce vidět.
@@ -61,4 +61,6 @@ Vrstvy, v tomto pořadí:
 
 ## Prostředí a konfigurace
 `DATABASE_URL`, `S3_*`, `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL_VISION`, `LLM_MODEL_TUTOR`, `PHOTO_RETENTION_HOURS`, `PUBLIC_BASE_URL`, `SMTP_*` (volitelné), `VAPID_*` (push).
-Doporučený start: Claude (vision i tutor), model volitelný přes env; lehčí model pro extrakci z fotky, silnější pro tutora.
+Provider: **OpenAI** (Chat Completions, rozhodnutí provozovatele), `LLM_PROVIDER=openai`, klíč `LLM_API_KEY` nebo `OPENAI_API_KEY`. Lehčí model pro extrakci z fotky (`gpt-5.4-mini`), silnější pro tutora (`gpt-5.5`). `LLM_PROVIDER=fake` = deterministický provider pro testy a lokální vývoj. `TUTOR_DAILY_LIMIT` (40).
+
+Pojistky tutora v kódu (`packages/llm/src/tutor.ts`), nejen v promptu: krizová slova → text s Linkou bezpečí bez volání LLM; prozrazení výsledku před povolením → 1 retry, pak bezpečná otázka; `flag_item` → `item_flags`.

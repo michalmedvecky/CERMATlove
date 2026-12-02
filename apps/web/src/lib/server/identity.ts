@@ -10,7 +10,7 @@ import { RECOVERY_WORDS } from "./recovery-words";
 export const COOKIE = "cl_dev";
 const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 
-function pepper() {
+export function pepper() {
   const p = process.env.RECOVERY_PEPPER;
   if (!p && process.env.NODE_ENV === "production") throw new Error("RECOVERY_PEPPER is required in production");
   return p ?? "dev-only-pepper";
@@ -26,8 +26,8 @@ export function newRecoveryCode() {
   return [...w, String(randomInt(10, 100))].join("-");
 }
 
-async function setCookie(token: string) {
-  (await cookies()).set(COOKIE, token, {
+async function setCookie(token: string, name = COOKIE) {
+  (await cookies()).set(name, token, {
     httpOnly: true,
     sameSite: "lax",
     // V produkci vždy secure; výjimka jen pro lokální http běh (PUBLIC_BASE_URL=http://...).
@@ -36,6 +36,8 @@ async function setCookie(token: string) {
     maxAge: 60 * 60 * 24 * 400,
   });
 }
+
+export { setCookie };
 
 export async function createStudent() {
   const token = randomBytes(32).toString("base64url");

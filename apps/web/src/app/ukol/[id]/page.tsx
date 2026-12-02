@@ -2,6 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { currentStudent } from "@/lib/server/identity";
 import { publicItem, todaysMix } from "@/lib/server/learning";
 import { TaskView } from "@/components/TaskView";
+import { llm } from "@/lib/server/llm";
+import { storageConfigured } from "@/lib/server/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -18,5 +20,6 @@ export default async function Task({ params, searchParams }: { params: Promise<{
     const next = (await todaysMix(s)).find((m) => !m.done && m.id !== id);
     if (next) nextHref = `/ukol/${encodeURIComponent(next.id)}?z=mix`;
   } else if (z.startsWith("t:")) nextHref = `/procvic/${encodeURIComponent(z.slice(2))}`;
-  return <TaskView item={item} nextHref={nextHref} />;
+  const ai = !!llm();
+  return <TaskView item={item} nextHref={nextHref} features={{ tutor: ai, photo: ai && storageConfigured() }} />;
 }
