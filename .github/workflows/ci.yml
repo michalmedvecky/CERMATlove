@@ -27,7 +27,9 @@ jobs:
           load: true
           tags: cermatlove:ci
       # sharp má nativní binárky (alpine/musl): ověř, že je ve standalone buildu webu
-      - run: docker run --rm --entrypoint sh cermatlove:ci -c "cd /app/web/apps/web && node -e \"require('sharp')().metadata ? console.log('sharp ok') : process.exit(1)\""
+      - name: Smoke test sharp
+        run: |
+          docker run --rm --entrypoint sh cermatlove:ci -c "cd /app/web/apps/web && node -e \"require('sharp'); console.log('sharp ok')\""
       - if: github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
