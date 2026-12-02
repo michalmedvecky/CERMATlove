@@ -7,3 +7,5 @@ corpus/
 *.pdf
 .DS_Store
 coverage/
+*.tsbuildinfo
+.media/

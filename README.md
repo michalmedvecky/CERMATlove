@@ -12,7 +12,7 @@ Trpělivá, nenásilná a trochu cringe příprava deváťáků na jednotné př
 - Hosting: K3s.
 
 ## Stav
-M0 hotové: ověření korpusu (`verify.mjs`), deterministické hodnocení s golden testem všech 130 schválených úloh, schéma DB + migrace, import do Postgresu, CI, Dockerfile, import Job pro K3s. Další krok je M1 (hratelná appka), viz `docs/ROADMAP.md`.
+M0 hotové: ověření korpusu (`verify.mjs`), deterministické hodnocení s golden testem všech 130 schválených úloh, schéma DB + migrace, import do Postgresu, CI, Dockerfile, import Job pro K3s. M1 hotové: hratelná PWA v `apps/web` (onboarding s deadlinem, anonymní ID se záchranným kódem, úlohy s obrázky, hodnocení na serveru, řada s chill passem, XP, dnešní mix, mapa kategorií, odhad bodů, „stíháš to?“, nápověda a vysvětlení ze schválené pomoci). Další je M2 (foto z papíru, AI tutor, rodič), viz `docs/ROADMAP.md`.
 
 Korpus se do gitu necommituje. Lokálně ho dej do `./corpus/` (je v `.gitignore`).
 

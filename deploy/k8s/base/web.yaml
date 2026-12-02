@@ -9,6 +9,11 @@ spec:
     metadata: { labels: { app: web } }
     spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000 }
+      initContainers:
+        - name: migrate
+          image: ghcr.io/michalmedvecky/cermatlove:latest
+          env: [{ name: ROLE, value: migrate }]
+          envFrom: [{ secretRef: { name: cermatlove-env } }]
       containers:
         - name: web
           image: ghcr.io/michalmedvecky/cermatlove:latest # nastaví nasazovací agent

@@ -5,13 +5,14 @@
 - `corpus:verify` a `corpus:import` (jen approved & autoGradable, SHA kontrola, idempotentní, verze snapshotu).
 - Seed: 130 schválených úloh.
 
-## M1 — Hratelné MVP (2 týdny)
+## M1 — Hratelné MVP ✅ (PR #2)
+AI tutor se přesunul do M2 spolu s foto uploadem (oba potřebují LLM klíč a evaly).
 - Onboarding (deadline, denní cíl, záchranný kód), anonymní identita.
 - Zobrazení úlohy (text, společný podklad, obrázky v pořadí `displayMedia`), typované odpovědi, deterministické hodnocení.
 - Řada, XP, denní cíl, mapa kategorií, „dnešní mix“.
 - „Vysvětli mi“ vrstva 1 (schválená pomoc) + AI tutor v základu.
 
-## M2 — Foto a rodič (2 týdny)
+## M2 — Foto, AI tutor a rodič (2 týdny)
 - QR upload, vision extrakce, potvrzení odpovědi.
 - Párování rodiče, rodičovský dashboard, deadline forecast.
 
