@@ -10,9 +10,9 @@ Tento soubor je zadání pro agenta, který přidá CERMATlove do GitOps repozit
 5. Jakou **doménu** má aplikace mít. Pokud ji nikde nenajdeš, zeptej se provozovatele a do té doby použij zástupnou hodnotu v jednom místě (overlay).
 
 ## 1. Image
-- Registr: `ghcr.io/michalmedvecky/cermatlove`, tag = plný SHA commitu na `main` (CI je pushuje při každém merge do `main`; tag `latest` se **nevydává**).
+- Registr: `ghcr.io/michalmedvecky/cermatlove`. CI při každém merge do `main` pushuje dva tagy: plný SHA commitu a `main-<YYYYMMDDHHMMSS>-<sha7>` (čas buildu v UTC, krátké SHA). Tag `latest` se **nevydává**.
 - Balíček v GHCR je u soukromého repa soukromý, takže do namespace přidej `imagePullSecret` (token s právem `read:packages`), pokud ho cluster nemá globálně.
-- Pro automatickou aktualizaci použij mechanismus, který GitOps repo už má (Flux image automation / Argo CD Image Updater). Filtr tagů: 40znakový hex SHA, řazení podle času buildu. Jinak připni konkrétní SHA a aktualizuj ho ručně.
+- Automatická aktualizace (Flux image automation): `ImagePolicy` s `filterTags.pattern: '^main-(?P<ts>[0-9]{14})-[a-f0-9]{7}$'`, `extract: '$ts'` a `policy.numerical.order: asc`. Import korpusu se automaticky nespouští, zůstává ruční. Bez automatizace připni konkrétní SHA a aktualizuj ho ručně.
 
 ## 2. Jeden image, čtyři role (proměnná `ROLE`)
 | ROLE | Co dělá | Kde v K8s |
